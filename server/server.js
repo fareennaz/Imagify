@@ -1,6 +1,8 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import mongoose from 'mongoose'
+import connectDB from './config/mongodb.js'
 
 const PORT = process.env.PORT || 4000
 
@@ -15,13 +17,33 @@ app.use(cors({
 
 // Test API
 app.get('/', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Imagify API is working successfully!'
+
+  const connected = mongoose.connection.readyState === 1
+
+  res.status(connected ? 200 : 503).json({
+    success: connected,
+    message: 'Imagify API is running',
+    database: connected ? 'Connected' : 'Disconnected'
   })
 })
 
-// Start backend server
-app.listen(PORT, () => {
-  console.log(`Imagify server running on port ${PORT}`)
-})
+// Start backend after connecting database
+const startServer = async () => {
+
+  try {
+
+    await connectDB()
+
+    app.listen(PORT, () => {
+      console.log(`Imagify server running on port ${PORT}`)
+    })
+
+  } catch (error) {
+
+    console.error('Database connection failed:', error.name)
+    process.exit(1)
+
+  }
+}
+
+startServer()
