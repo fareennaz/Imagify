@@ -1,6 +1,20 @@
-import { Link } from 'react-router-dom'
+import { useContext } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { AppContext } from '../context/AppContext'
 
 function GenerateBtn() {
+
+  const { user, setShowLogin } = useContext(AppContext)
+  const navigate = useNavigate()
+
+  const onClickHandler = () => {
+    if (user) {
+      navigate('/result')
+    } else {
+      setShowLogin(true)
+    }
+  }
+
   return (
     <section className="py-20">
 
@@ -15,12 +29,12 @@ function GenerateBtn() {
           into beautiful AI-generated images.
         </p>
 
-        <Link
-          to="/result"
-          className="inline-block mt-8 bg-white text-indigo-700 font-semibold px-8 py-3 rounded-full hover:scale-105 hover:bg-indigo-50 transition duration-300"
+        <button
+          onClick={onClickHandler}
+          className="inline-block mt-8 bg-white text-indigo-700 font-semibold px-8 py-3 rounded-full hover:scale-105 hover:bg-indigo-50 transition duration-300 cursor-pointer"
         >
           Generate Images ✨
-        </Link>
+        </button>
 
       </div>
 

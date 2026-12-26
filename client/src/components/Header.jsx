@@ -1,6 +1,20 @@
-import { Link } from 'react-router-dom'
+import { useContext } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { AppContext } from '../context/AppContext'
 
 function Header() {
+
+  const { user, setShowLogin } = useContext(AppContext)
+  const navigate = useNavigate()
+
+  const onClickHandler = () => {
+    if (user) {
+      navigate('/result')
+    } else {
+      setShowLogin(true)
+    }
+  }
+
   return (
     <section className="flex flex-col items-center text-center py-24">
 
@@ -14,12 +28,12 @@ function Header() {
         Simply describe what you imagine and bring it to life.
       </p>
 
-      <Link
-        to="/result"
-        className="mt-8 bg-indigo-700 text-white px-8 py-3 rounded-full shadow-lg hover:bg-indigo-800 hover:scale-105 transition duration-300"
+      <button
+        onClick={onClickHandler}
+        className="mt-8 bg-indigo-700 text-white px-8 py-3 rounded-full shadow-lg hover:bg-indigo-800 hover:scale-105 transition duration-300 cursor-pointer"
       >
         Generate Images ✨
-      </Link>
+      </button>
 
     </section>
   )
