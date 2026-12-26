@@ -1,7 +1,21 @@
+import Header from '../components/Header'
+import Gallery from '../components/Gallery'
+import Steps from '../components/Steps'
+import Description from '../components/Description'
+import Testimonials from '../components/Testimonials'
+import GenerateBtn from '../components/GenerateBtn'
+import Footer from '../components/Footer'
+
 function Home() {
   return (
-    <div className="text-center py-20">
-      <h1 className="text-4xl font-bold">Home Page</h1>
+    <div>
+      <Header />
+      <Gallery />
+      <Steps />
+      <Description />
+      <Testimonials />
+      <GenerateBtn />
+      <Footer />
     </div>
   )
 }
