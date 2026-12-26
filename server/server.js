@@ -3,21 +3,26 @@ import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
 import connectDB from './config/mongodb.js'
+import userRouter from './routes/userRoutes.js'
+import userModel from './models/userModel.js'
 
 const PORT = process.env.PORT || 4000
 
 const app = express()
 
-// Middleware
 app.use(express.json())
 
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173'
-}))
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173'
+  })
+)
 
-// Test API
+// User Routes
+app.use('/api/user', userRouter)
+
+// API Health Check
 app.get('/', (req, res) => {
-
   const connected = mongoose.connection.readyState === 1
 
   res.status(connected ? 200 : 503).json({
@@ -27,22 +32,25 @@ app.get('/', (req, res) => {
   })
 })
 
-// Start backend after connecting database
+// Start Server
 const startServer = async () => {
-
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is missing')
+    }
 
     await connectDB()
 
+    await userModel.init()
+
     app.listen(PORT, () => {
       console.log(`Imagify server running on port ${PORT}`)
+      console.log('User authentication APIs are ready')
     })
 
   } catch (error) {
-
-    console.error('Database connection failed:', error.name)
+    console.error('Server startup failed:', error.name)
     process.exit(1)
-
   }
 }
 
