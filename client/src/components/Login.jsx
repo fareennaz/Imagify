@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
 import { AppContext } from '../context/AppContext'
 
 function Login() {
@@ -29,7 +30,9 @@ function Login() {
   const onSubmitHandler = (e) => {
     e.preventDefault()
 
-    setMessage('Authentication will be connected during backend development.')
+    setMessage(
+      'Authentication will be connected during backend development.'
+    )
   }
 
   const switchForm = () => {
@@ -51,12 +54,15 @@ function Login() {
         }
       }}
       aria-labelledby="login-title"
-      className="m-auto w-[90%] max-w-md rounded-3xl p-0 shadow-2xl backdrop:bg-slate-900/60"
+      className="m-auto w-[90%] max-w-md rounded-3xl p-0 shadow-2xl bg-transparent backdrop:bg-slate-900/60"
     >
 
-      <form
+      <motion.form
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
         onSubmit={onSubmitHandler}
-        className="relative bg-white p-8"
+        className="relative bg-white p-8 rounded-3xl"
       >
 
         <button
@@ -68,12 +74,16 @@ function Login() {
           ×
         </button>
 
-        <h2
+        <motion.h2
+          key={state}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
           id="login-title"
           className="text-3xl font-bold text-center text-indigo-700"
         >
           {state}
-        </h2>
+        </motion.h2>
 
         <p className="text-center text-slate-500 mt-3">
 
@@ -87,7 +97,10 @@ function Login() {
 
           {state === 'Sign Up' && (
 
-            <input
+            <motion.input
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
               type="text"
               placeholder="Full Name"
               aria-label="Full name"
@@ -129,12 +142,14 @@ function Login() {
 
         </div>
 
-        <button
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
           type="submit"
-          className="w-full mt-6 bg-indigo-700 text-white rounded-full py-3 hover:bg-indigo-800 transition cursor-pointer"
+          className="w-full mt-6 bg-indigo-700 text-white rounded-full py-3 hover:bg-indigo-800 cursor-pointer"
         >
           {state === 'Login' ? 'Login' : 'Create Account'}
-        </button>
+        </motion.button>
 
         <p className="text-center text-sm text-slate-600 mt-5">
 
@@ -153,12 +168,15 @@ function Login() {
         </p>
 
         {message && (
-          <p role="status" className="text-sm text-center text-indigo-600 mt-4">
+          <p
+            role="status"
+            className="text-sm text-center text-indigo-600 mt-4"
+          >
             {message}
           </p>
         )}
 
-      </form>
+      </motion.form>
 
     </dialog>
   )

@@ -1,4 +1,5 @@
 import { useContext, useState } from 'react'
+import { motion } from 'motion/react'
 import { AppContext } from '../context/AppContext'
 
 const plans = [
@@ -39,7 +40,12 @@ function BuyCredit() {
   }
 
   return (
-    <section className="min-h-[80vh] py-16">
+    <motion.section
+      initial={{ opacity: 0, y: 25 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7 }}
+      className="min-h-[80vh] py-16"
+    >
 
       <h1 className="text-4xl sm:text-5xl font-bold text-center text-slate-900">
         Choose Your Credit Plan
@@ -51,10 +57,17 @@ function BuyCredit() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
 
-        {plans.map((plan) => (
-          <div
+        {plans.map((plan, index) => (
+          <motion.div
             key={plan.id}
-            className="bg-white border border-indigo-200 rounded-3xl p-8 shadow-lg hover:shadow-xl hover:-translate-y-2 transition duration-300"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.5,
+              delay: index * 0.15
+            }}
+            whileHover={{ scale: 1.03 }}
+            className="bg-white border border-indigo-200 rounded-3xl p-8 shadow-lg hover:shadow-xl"
           >
 
             <h2 className="text-2xl font-bold text-indigo-700">
@@ -66,6 +79,7 @@ function BuyCredit() {
             </p>
 
             <div className="mt-8">
+
               <span className="text-5xl font-bold text-slate-900">
                 ${plan.price}
               </span>
@@ -73,6 +87,7 @@ function BuyCredit() {
               <span className="text-sm text-slate-500">
                 {' '}USD
               </span>
+
             </div>
 
             <hr className="border-indigo-100 my-6" />
@@ -85,14 +100,15 @@ function BuyCredit() {
               1 credit per successful image generation
             </p>
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.95 }}
               onClick={() => handlePurchase(plan)}
               className="w-full bg-indigo-700 text-white rounded-full py-3 mt-8 hover:bg-indigo-800 transition cursor-pointer"
             >
               {user ? 'Purchase' : 'Get Started'}
-            </button>
+            </motion.button>
 
-          </div>
+          </motion.div>
         ))}
 
       </div>
@@ -106,7 +122,7 @@ function BuyCredit() {
         </p>
       )}
 
-    </section>
+    </motion.section>
   )
 }
 

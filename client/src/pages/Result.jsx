@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 
 const sampleImages = Object.values(
   import.meta.glob('../assets/sample_img_*.png', {
@@ -51,7 +52,12 @@ function Result() {
   }
 
   return (
-    <section className="min-h-[80vh] flex flex-col items-center py-12">
+    <motion.section
+      initial={{ opacity: 0, y: 25 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      className="min-h-[80vh] flex flex-col items-center py-12"
+    >
 
       <h1 className="text-4xl font-bold text-slate-900 text-center">
         Generate AI Images
@@ -79,12 +85,14 @@ function Result() {
           <div className="absolute inset-0 bg-black/50 rounded-2xl flex items-center justify-center">
 
             <div className="flex flex-col items-center text-white">
+
               <div className="w-12 h-12 border-4 border-white/40 border-t-white rounded-full animate-spin">
               </div>
 
               <p className="mt-4" role="status">
                 Preparing preview...
               </p>
+
             </div>
 
           </div>
@@ -153,7 +161,7 @@ function Result() {
         </p>
       )}
 
-    </section>
+    </motion.section>
   )
 }
 
