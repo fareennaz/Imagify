@@ -8,7 +8,8 @@ const request = async (
   {
     method = 'GET',
     body,
-    token
+    token,
+    signal
   } = {}
 ) => {
 
@@ -29,7 +30,8 @@ const request = async (
       headers,
       body: body !== undefined
         ? JSON.stringify(body)
-        : undefined
+        : undefined,
+      signal
     }
   )
 
@@ -88,5 +90,55 @@ export const api = {
       method: 'POST',
       body: { orderId },
       token
-    })
+    }),
+
+  getImageHistory: (token, signal) =>
+    request('/api/image/history', {
+      token,
+      signal
+    }),
+
+  getSavedImage: async (imageId, token, signal) => {
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/image/history/${encodeURIComponent(imageId)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        signal
+      }
+    )
+
+    if (!response.ok) {
+
+      const data = await response.json().catch(() => null)
+
+      const error = new Error(
+        data?.message || 'Unable to load image'
+      )
+
+      error.status = response.status
+
+      throw error
+    }
+
+    const contentType = response.headers.get('content-type')
+
+    if (!contentType?.startsWith('image/')) {
+      throw new Error('Invalid image response')
+    }
+
+    return response.blob()
+  },
+
+  deleteSavedImage: (imageId, token, signal) =>
+    request(
+      `/api/image/history/${encodeURIComponent(imageId)}`,
+      {
+        method: 'DELETE',
+        token,
+        signal
+      }
+    )
 }

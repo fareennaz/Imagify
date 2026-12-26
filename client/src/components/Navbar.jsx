@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { AppContext } from '../context/AppContext'
 
@@ -24,8 +24,6 @@ function Navbar() {
 
     <nav className="flex flex-wrap items-center justify-between gap-4 py-5">
 
-      {/* Imagify Logo */}
-
       <Link
         to="/"
         className="text-2xl font-extrabold text-indigo-700 sm:text-3xl"
@@ -33,15 +31,24 @@ function Navbar() {
         Imagify
       </Link>
 
-      {/* Navigation Options */}
-
       <div className="flex flex-wrap items-center gap-3 sm:gap-5">
 
         {isAuthenticated ? (
 
           <>
 
-            {/* Credit Balance */}
+            <NavLink
+              to="/gallery"
+              className={({ isActive }) =>
+                `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-indigo-700 hover:bg-indigo-100'
+                }`
+              }
+            >
+              My Gallery
+            </NavLink>
 
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -50,13 +57,13 @@ function Navbar() {
               className="flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-100 px-4 py-2 text-sm font-medium text-indigo-700"
             >
 
-              <span aria-hidden="true">✦</span>
+              <span aria-hidden="true">
+                {'\u2726'}
+              </span>
 
               Credits: {credit}
 
             </motion.button>
-
-            {/* User Name */}
 
             <div className="flex items-center gap-2">
 
@@ -75,8 +82,6 @@ function Navbar() {
 
             </div>
 
-            {/* Logout Button */}
-
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -92,16 +97,12 @@ function Navbar() {
 
           <>
 
-            {/* Pricing Link */}
-
             <Link
               to="/buy"
               className="text-sm font-medium text-slate-700 transition-colors hover:text-indigo-600"
             >
               Pricing
             </Link>
-
-            {/* Login Button */}
 
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -119,6 +120,7 @@ function Navbar() {
       </div>
 
     </nav>
+
   )
 }
 

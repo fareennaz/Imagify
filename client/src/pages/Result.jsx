@@ -27,7 +27,6 @@ function Result() {
       ? result?.image
       : null
 
-  // Generate AI Image
   const handleGenerate = async (e) => {
 
     e.preventDefault()
@@ -61,8 +60,17 @@ function Result() {
       }
 
       setResult({
+
         token,
-        image: data.resultImage
+
+        image: data.resultImage,
+
+        historySaved: data.historySaved,
+
+        historyMessage: data.historyMessage,
+
+        imageId: data.imageId
+
       })
 
     } catch (error) {
@@ -112,8 +120,6 @@ function Result() {
       className="flex min-h-[80vh] flex-col items-center px-2 py-12"
     >
 
-      {/* Page Heading */}
-
       <h1 className="text-center text-3xl font-bold text-slate-800 sm:text-4xl">
         Create Your AI Image
       </h1>
@@ -123,8 +129,6 @@ function Result() {
         into stunning AI-generated images.
       </p>
 
-      {/* Credit Balance */}
-
       {isAuthenticated && (
 
         <div className="mt-5 rounded-full border border-indigo-200 bg-indigo-100 px-5 py-2 text-sm font-medium text-indigo-700">
@@ -132,8 +136,6 @@ function Result() {
         </div>
 
       )}
-
-      {/* Image Preview */}
 
       <div
         aria-busy={loading}
@@ -160,7 +162,7 @@ function Result() {
               aria-hidden="true"
               className="text-6xl text-indigo-300"
             >
-              ✦
+              {'\u2726'}
             </span>
 
             <p className="mt-4 text-lg font-medium text-slate-600">
@@ -174,8 +176,6 @@ function Result() {
           </div>
 
         )}
-
-        {/* Loading Overlay */}
 
         {loading && (
 
@@ -200,7 +200,20 @@ function Result() {
 
       </div>
 
-      {/* Prompt Form */}
+      {image && !loading && result.historyMessage && (
+
+        <div
+          role="status"
+          className={`mt-5 w-full max-w-md rounded-xl border p-4 text-center text-sm ${
+            result.historySaved
+              ? 'border-green-200 bg-green-50 text-green-700'
+              : 'border-amber-200 bg-amber-50 text-amber-700'
+          }`}
+        >
+          {result.historyMessage}
+        </div>
+
+      )}
 
       <form
         onSubmit={handleGenerate}
@@ -234,8 +247,6 @@ function Result() {
 
         </div>
 
-        {/* Error Message */}
-
         {message && (
 
           <div
@@ -260,8 +271,6 @@ function Result() {
 
         )}
 
-        {/* Generate Button */}
-
         <motion.button
           whileHover={loading ? {} : { scale: 1.02 }}
           whileTap={loading ? {} : { scale: 0.97 }}
@@ -280,25 +289,35 @@ function Result() {
 
       </form>
 
-      {/* Download Button */}
-
       {image && !loading && (
 
-        <motion.a
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          href={image}
-          download={`imagify-${Date.now()}.jpg`}
-          className="mt-5 rounded-full bg-slate-800 px-8 py-3 text-center font-medium text-white shadow-md hover:bg-slate-950"
-        >
-          Download Image
-        </motion.a>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+
+          <motion.a
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            href={image}
+            download={`imagify-${Date.now()}.jpg`}
+            className="rounded-full bg-slate-800 px-8 py-3 text-center font-medium text-white shadow-md hover:bg-slate-950"
+          >
+            Download Image
+          </motion.a>
+
+          <Link
+            to="/gallery"
+            className="rounded-full border border-indigo-200 bg-white px-8 py-3 text-center font-medium text-indigo-700 shadow-sm hover:bg-indigo-50"
+          >
+            View My Gallery
+          </Link>
+
+        </div>
 
       )}
 
     </motion.section>
+
   )
 }
 
