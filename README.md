@@ -377,9 +377,29 @@ The backend uses Railway's assigned port and permits the deployed frontend origi
 
 This implementation adapts the learning tutorial with an alternative AI provider, Safepay sandbox integration, atomic credit handling, a private image gallery, persistent public usage limits, and structured tests. Third-party assets remain subject to their respective permissions.
 
+## Development Milestones
+
+The repository preserves the original development history, with incremental commits for frontend, backend, integration, security, and documentation work. Selected milestones are linked below.
+
+| Milestone | Commit |
+| --- | --- |
+| React project initialization | [`ca0b9e7`](https://github.com/fareennaz/Imagify/commit/ca0b9e71eac86928ada4a1064b176e9c97d547d5) |
+| Responsive frontend | [`409f400`](https://github.com/fareennaz/Imagify/commit/409f400f4f99048ace9828c3e90ea18a2a4883f4) |
+| MongoDB Atlas integration | [`c0a6c58`](https://github.com/fareennaz/Imagify/commit/c0a6c5840ab7a8381d4f7ab22bda8fecf0e48258) |
+| Authentication and credit APIs | [`cfd3e2b`](https://github.com/fareennaz/Imagify/commit/cfd3e2ba28b21730c1aee4903bd0b1c97f4b47c9) |
+| AI generation and atomic credits | [`d4b69b0`](https://github.com/fareennaz/Imagify/commit/d4b69b039ffad76ba4aab6951d2fa784bbc1b656) |
+| Full-stack integration | [`f8200ed`](https://github.com/fareennaz/Imagify/commit/f8200edeef45a368a7fcc28ab6ea9335d1de0fe3) |
+| Sandbox payment verification | [`f5e499d`](https://github.com/fareennaz/Imagify/commit/f5e499d6153c96c63ec4163e90e7320727f84b20) |
+| Private gallery | [`63982f0`](https://github.com/fareennaz/Imagify/commit/63982f04876fa9f0e46e33a070e5a74b0ed37665) |
+| Public usage protections and security tests | [`ac33cb0`](https://github.com/fareennaz/Imagify/commit/ac33cb081f5efb4c1d1f796ada69ba4a224fc7d1) |
+| Deployment documentation and README correction | [`3635b5f`](https://github.com/fareennaz/Imagify/commit/3635b5f94214b7c44ce19c4ceb59ce2153408052) |
+
+[View the complete development history](https://github.com/fareennaz/Imagify/commits/main/).
+
 ## Author
 
 **Fareen Naz**  
+Registration Number: BSE241059  
 Software Engineering — Capital University of Science & Technology (CUST), Islamabad, Pakistan
 
 [![GitHub](https://img.shields.io/badge/GitHub-fareennaz-181717?style=flat-square&logo=github)](https://github.com/fareennaz)
