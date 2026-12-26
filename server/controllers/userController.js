@@ -2,6 +2,11 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import userModel from '../models/userModel.js'
 
+import {
+  reservePublicUsage
+} from '../services/publicUsageService.js'
+
+
 const createToken = (id) => {
   return jwt.sign(
     { id },
@@ -13,6 +18,7 @@ const createToken = (id) => {
   )
 }
 
+
 const publicUser = (user) => ({
   id: user._id.toString(),
   name: user.name,
@@ -20,9 +26,13 @@ const publicUser = (user) => ({
   creditBalance: user.creditBalance
 })
 
+
 // Register User
+
 export const registerUser = async (req, res) => {
+
   try {
+
     const { name, email, password } = req.body || {}
 
     if (
@@ -38,9 +48,11 @@ export const registerUser = async (req, res) => {
       })
     }
 
-    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedEmail =
+      email.trim().toLowerCase()
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const emailPattern =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
     if (!emailPattern.test(normalizedEmail)) {
       return res.status(400).json({
@@ -70,7 +82,24 @@ export const registerUser = async (req, res) => {
       })
     }
 
-    const hashedPassword = await bcrypt.hash(password, 12)
+    // Public registration protection
+
+    const registrationAllowed =
+      await reservePublicUsage('registration')
+
+    if (!registrationAllowed) {
+      return res.status(429).json({
+        success: false,
+        message: 'Daily registration limit reached. Please try again tomorrow.'
+      })
+    }
+
+    // Hash user password
+
+    const hashedPassword =
+      await bcrypt.hash(password, 12)
+
+    // Create new user
 
     const user = await userModel.create({
       name: name.trim(),
@@ -78,7 +107,8 @@ export const registerUser = async (req, res) => {
       password: hashedPassword
     })
 
-    const token = createToken(user._id.toString())
+    const token =
+      createToken(user._id.toString())
 
     return res.status(201).json({
       success: true,
@@ -88,6 +118,7 @@ export const registerUser = async (req, res) => {
     })
 
   } catch (error) {
+
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
@@ -95,7 +126,10 @@ export const registerUser = async (req, res) => {
       })
     }
 
-    console.error('Registration error:', error.name)
+    console.error(
+      'Registration error:',
+      error.name
+    )
 
     return res.status(500).json({
       success: false,
@@ -104,9 +138,13 @@ export const registerUser = async (req, res) => {
   }
 }
 
+
 // Login User
+
 export const loginUser = async (req, res) => {
+
   try {
+
     const { email, password } = req.body || {}
 
     if (
@@ -145,7 +183,8 @@ export const loginUser = async (req, res) => {
       })
     }
 
-    const token = createToken(user._id.toString())
+    const token =
+      createToken(user._id.toString())
 
     return res.status(200).json({
       success: true,
@@ -155,7 +194,11 @@ export const loginUser = async (req, res) => {
     })
 
   } catch (error) {
-    console.error('Login error:', error.name)
+
+    console.error(
+      'Login error:',
+      error.name
+    )
 
     return res.status(500).json({
       success: false,

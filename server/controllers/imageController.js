@@ -8,6 +8,10 @@ import {
   saveGeneratedImage
 } from '../services/imageHistoryService.js'
 
+import {
+  reservePublicUsage
+} from '../services/publicUsageService.js'
+
 
 export const generateImage = async (req, res) => {
 
@@ -67,22 +71,51 @@ export const generateImage = async (req, res) => {
 
   let image
 
+  let failureStatus = 503
+
+  let failureMessage =
+    'Image generation temporarily unavailable. Credit refunded.'
+
   try {
+
+    // Persistent public usage protection
+
+    const generationAllowed =
+      await reservePublicUsage('generation')
+
+    if (!generationAllowed) {
+
+      failureStatus = 429
+
+      failureMessage =
+        'Daily AI generation limit reached. Please try again tomorrow. Credit refunded.'
+
+      throw new Error(
+        'Daily AI generation limit reached'
+      )
+    }
 
     // Generate real AI image
 
-    image = await generateAIImage(prompt)
+    failureStatus = 502
+
+    failureMessage =
+      'Image generation failed. Credit refunded.'
+
+    image = await generateAIImage(
+      prompt.trim()
+    )
 
   } catch (error) {
 
     console.error(
-      'Image generation failed:',
-      error.message
+      'Image generation blocked or failed:',
+      error.name
     )
 
     try {
 
-      // Refund credit if generation fails
+      // Refund reserved credit
 
       const refundedUser =
         await userModel.findByIdAndUpdate(
@@ -101,9 +134,9 @@ export const generateImage = async (req, res) => {
         )
       }
 
-      return res.status(502).json({
+      return res.status(failureStatus).json({
         success: false,
-        message: 'Image generation failed. Credit refunded.',
+        message: failureMessage,
         creditBalance: refundedUser.creditBalance
       })
 
@@ -132,8 +165,9 @@ export const generateImage = async (req, res) => {
     const history = await saveGeneratedImage({
 
       userId: req.userId,
-      prompt,
+      prompt: prompt.trim(),
       image
+
     })
 
     historySaved = history.saved
@@ -180,5 +214,6 @@ export const generateImage = async (req, res) => {
     historyMessage,
 
     imageId
+
   })
 }
