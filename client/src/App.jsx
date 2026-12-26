@@ -2,15 +2,20 @@ import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Result from './pages/Result'
 import BuyCredit from './pages/BuyCredit'
+import Navbar from './components/Navbar'
 
 function App() {
   return (
-    <div className="min-h-screen bg-blue-50">
+    <div className="min-h-screen px-4 sm:px-10 lg:px-28 bg-linear-to-b from-slate-50 to-indigo-100">
+
+      <Navbar />
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/result" element={<Result />} />
         <Route path="/buy" element={<BuyCredit />} />
       </Routes>
+
     </div>
   )
 }
