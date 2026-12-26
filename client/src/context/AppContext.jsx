@@ -1,4 +1,11 @@
-import { createContext, useContext, useRef, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  useCallback
+} from 'react'
+
 import { api } from '../services/api'
 
 export const AppContext = createContext()
@@ -13,7 +20,9 @@ export const AppContextProvider = ({ children }) => {
   const tokenRef = useRef(null)
 
   // Save authenticated user session
+
   const saveSession = (data) => {
+
     tokenRef.current = data.token
 
     setToken(data.token)
@@ -25,31 +34,40 @@ export const AppContextProvider = ({ children }) => {
   }
 
   // Register user
+
   const registerUser = async (details) => {
+
     const data = await api.register(details)
 
     return saveSession(data)
   }
 
   // Login user
+
   const loginUser = async (details) => {
+
     const data = await api.login(details)
 
     return saveSession(data)
   }
 
   // Logout user
-  const logout = () => {
+
+  const logout = useCallback(() => {
+
     tokenRef.current = null
 
     setToken(null)
     setUser(null)
     setCredit(0)
     setShowLogin(false)
-  }
+
+  }, [])
 
   // Load real credit balance
+
   const loadCredits = async () => {
+
     const currentToken = tokenRef.current
 
     if (!currentToken) {
@@ -57,6 +75,7 @@ export const AppContextProvider = ({ children }) => {
     }
 
     try {
+
       const data = await api.getCredits(currentToken)
 
       if (tokenRef.current === currentToken) {
@@ -79,7 +98,9 @@ export const AppContextProvider = ({ children }) => {
   }
 
   // Generate real AI image
+
   const generateImage = async (prompt) => {
+
     const currentToken = tokenRef.current
 
     if (!currentToken) {
@@ -88,6 +109,7 @@ export const AppContextProvider = ({ children }) => {
     }
 
     try {
+
       const data = await api.generateImage(
         prompt,
         currentToken
@@ -117,6 +139,87 @@ export const AppContextProvider = ({ children }) => {
     }
   }
 
+  // Create Safepay payment order
+
+  const createPaymentOrder = async (planId) => {
+
+    const currentToken = tokenRef.current
+
+    if (!currentToken) {
+      setShowLogin(true)
+      throw new Error('Please login first')
+    }
+
+    try {
+
+      const data = await api.createPaymentOrder(
+        planId,
+        currentToken
+      )
+
+      if (tokenRef.current !== currentToken) {
+        throw new Error('User session has changed')
+      }
+
+      return data
+
+    } catch (error) {
+
+      if (
+        error.status === 401 &&
+        tokenRef.current === currentToken
+      ) {
+        logout()
+        setShowLogin(true)
+      }
+
+      throw error
+    }
+  }
+
+  // Verify payment and update credits
+
+  const verifyPayment = useCallback(async (orderId) => {
+
+    const currentToken = tokenRef.current
+
+    if (!currentToken) {
+      setShowLogin(true)
+      throw new Error('Please login to verify payment')
+    }
+
+    try {
+
+      const data = await api.verifyPayment(
+        orderId,
+        currentToken
+      )
+
+      if (tokenRef.current !== currentToken) {
+        throw new Error('User session has changed')
+      }
+
+      if (typeof data.creditBalance === 'number') {
+        setCredit(data.creditBalance)
+      }
+
+      return data
+
+    } catch (error) {
+
+      if (
+        error.status === 401 &&
+        tokenRef.current === currentToken
+      ) {
+        logout()
+        setShowLogin(true)
+      }
+
+      throw error
+    }
+
+  }, [logout])
+
   const value = {
     user,
     setUser,
@@ -130,6 +233,8 @@ export const AppContextProvider = ({ children }) => {
     logout,
     loadCredits,
     generateImage,
+    createPaymentOrder,
+    verifyPayment,
     isAuthenticated: Boolean(user && token)
   }
 

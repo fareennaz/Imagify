@@ -74,5 +74,19 @@ export const api = {
       method: 'POST',
       body: { prompt },
       token
+    }),
+
+  createPaymentOrder: (planId, token) =>
+    request('/api/payment/create-order', {
+      method: 'POST',
+      body: { planId },
+      token
+    }),
+
+  verifyPayment: (orderId, token) =>
+    request('/api/payment/verify', {
+      method: 'POST',
+      body: { orderId },
+      token
     })
 }
