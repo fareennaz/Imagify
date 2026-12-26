@@ -1,69 +1,122 @@
 import { useContext } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { motion } from 'motion/react'
 import { AppContext } from '../context/AppContext'
 
 function Navbar() {
 
-  const { user, credit, setShowLogin, logout } =
-    useContext(AppContext)
+  const {
+    user,
+    credit,
+    isAuthenticated,
+    setShowLogin,
+    logout
+  } = useContext(AppContext)
+
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
 
   return (
+
     <nav className="flex flex-wrap items-center justify-between gap-4 py-5">
 
-      <Link to="/" className="text-3xl font-bold text-indigo-700">
+      {/* Imagify Logo */}
+
+      <Link
+        to="/"
+        className="text-2xl font-extrabold text-indigo-700 sm:text-3xl"
+      >
         Imagify
       </Link>
 
-      {user ? (
+      {/* Navigation Options */}
 
-        <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-5">
 
-          <Link
-            to="/buy"
-            className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full"
-          >
-            Credits: {credit}
-          </Link>
+        {isAuthenticated ? (
 
-          <span>Hello, {user.name}</span>
+          <>
 
-          <details className="relative">
-            <summary className="cursor-pointer bg-indigo-700 text-white px-4 py-2 rounded-full">
-              Profile
-            </summary>
+            {/* Credit Balance */}
 
-            <div className="absolute right-0 mt-2 bg-white shadow-lg rounded-lg p-2 z-10">
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => navigate('/buy')}
+              className="flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-100 px-4 py-2 text-sm font-medium text-indigo-700"
+            >
 
-              <button
-                onClick={logout}
-                className="px-5 py-2 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
+              <span aria-hidden="true">✦</span>
+
+              Credits: {credit}
+
+            </motion.button>
+
+            {/* User Name */}
+
+            <div className="flex items-center gap-2">
+
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white">
+
+                {user?.name?.charAt(0).toUpperCase() || 'U'}
+
+              </div>
+
+              <span
+                title={user?.name}
+                className="max-w-32 truncate text-sm font-medium text-slate-700 sm:max-w-48"
               >
-                Logout
-              </button>
+                {user?.name}
+              </span>
 
             </div>
-          </details>
 
-        </div>
+            {/* Logout Button */}
 
-      ) : (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleLogout}
+              className="rounded-full bg-slate-800 px-5 py-2 text-sm text-white transition-colors hover:bg-slate-950"
+            >
+              Logout
+            </motion.button>
 
-        <div className="flex items-center gap-5">
+          </>
 
-          <NavLink to="/buy">
-            Pricing
-          </NavLink>
+        ) : (
 
-          <button
-            onClick={() => setShowLogin(true)}
-            className="bg-indigo-700 text-white px-6 py-2 rounded-full hover:bg-indigo-800 transition cursor-pointer"
-          >
-            Login
-          </button>
+          <>
 
-        </div>
+            {/* Pricing Link */}
 
-      )}
+            <Link
+              to="/buy"
+              className="text-sm font-medium text-slate-700 transition-colors hover:text-indigo-600"
+            >
+              Pricing
+            </Link>
+
+            {/* Login Button */}
+
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setShowLogin(true)}
+              className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+            >
+              Login
+            </motion.button>
+
+          </>
+
+        )}
+
+      </div>
 
     </nav>
   )

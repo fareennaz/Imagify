@@ -1,164 +1,301 @@
-import { useState } from 'react'
+import { useContext, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-
-const sampleImages = Object.values(
-  import.meta.glob('../assets/sample_img_*.png', {
-    eager: true,
-    query: '?url',
-    import: 'default'
-  })
-)
+import { AppContext } from '../context/AppContext'
 
 function Result() {
 
-  const [input, setInput] = useState('')
-  const [image, setImage] = useState(null)
+  const {
+    token,
+    credit,
+    isAuthenticated,
+    setShowLogin,
+    generateImage,
+    loadCredits
+  } = useContext(AppContext)
+
+  const [prompt, setPrompt] = useState('')
+  const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [errorStatus, setErrorStatus] = useState(null)
 
-  const onSubmitHandler = async (e) => {
+  const requestInFlight = useRef(false)
+
+  const image =
+    result?.token === token
+      ? result?.image
+      : null
+
+  // Generate AI Image
+  const handleGenerate = async (e) => {
+
     e.preventDefault()
-    setError('')
 
-    if (!input.trim()) {
-      setError('Please enter an image description.')
+    if (requestInFlight.current) return
+
+    setMessage('')
+    setErrorStatus(null)
+
+    if (!isAuthenticated) {
+      setShowLogin(true)
       return
     }
 
+    if (!prompt.trim()) {
+      setMessage('Please enter an image description.')
+      return
+    }
+
+    requestInFlight.current = true
     setLoading(true)
 
     try {
-      // Temporary preview for frontend testing.
-      await new Promise(resolve => setTimeout(resolve, 1500))
 
-      if (!sampleImages.length) {
-        throw new Error('Sample image is not available.')
+      const data = await generateImage(
+        prompt.trim()
+      )
+
+      if (!data.resultImage) {
+        throw new Error('No image received')
       }
 
-      setImage(sampleImages[0])
+      setResult({
+        token,
+        image: data.resultImage
+      })
 
-    } catch (err) {
-      setError(err.message)
+    } catch (error) {
+
+      setErrorStatus(error.status)
+
+      if (error.status === 402) {
+
+        setMessage(
+          'You have insufficient credits. Please buy more credits.'
+        )
+
+      } else if (error.status === 401) {
+
+        setMessage(
+          'Your session has expired. Please login again.'
+        )
+
+      } else if (!error.status) {
+
+        setMessage(
+          'Unable to confirm generation. Check your credits before trying again.'
+        )
+
+        await loadCredits().catch(() => {})
+
+      } else {
+
+        setMessage(
+          error.message || 'Image generation failed.'
+        )
+      }
 
     } finally {
+
+      requestInFlight.current = false
       setLoading(false)
     }
   }
 
-  const generateAnother = () => {
-    setImage(null)
-    setInput('')
-    setError('')
-  }
-
   return (
+
     <motion.section
       initial={{ opacity: 0, y: 25 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="min-h-[80vh] flex flex-col items-center py-12"
+      className="flex min-h-[80vh] flex-col items-center px-2 py-12"
     >
 
-      <h1 className="text-4xl font-bold text-slate-900 text-center">
-        Generate AI Images
+      {/* Page Heading */}
+
+      <h1 className="text-center text-3xl font-bold text-slate-800 sm:text-4xl">
+        Create Your AI Image
       </h1>
 
-      <p className="text-slate-600 mt-3 text-center">
-        Describe your imagination and bring it to life.
+      <p className="mt-3 max-w-xl text-center text-slate-500">
+        Describe what you imagine and turn your ideas
+        into stunning AI-generated images.
       </p>
 
-      <div className="relative mt-8 w-full max-w-md">
+      {/* Credit Balance */}
 
-        {(image || sampleImages[0]) ? (
-          <img
-            src={image || sampleImages[0]}
-            alt="Sample artwork preview"
-            className="w-full aspect-square object-cover rounded-2xl shadow-xl"
-          />
-        ) : (
-          <div className="aspect-square bg-indigo-100 rounded-2xl flex items-center justify-center">
-            Image Preview
-          </div>
-        )}
+      {isAuthenticated && (
 
-        {loading && (
-          <div className="absolute inset-0 bg-black/50 rounded-2xl flex items-center justify-center">
-
-            <div className="flex flex-col items-center text-white">
-
-              <div className="w-12 h-12 border-4 border-white/40 border-t-white rounded-full animate-spin">
-              </div>
-
-              <p className="mt-4" role="status">
-                Preparing preview...
-              </p>
-
-            </div>
-
-          </div>
-        )}
-
-      </div>
-
-      <p className="text-sm text-slate-500 mt-4 text-center">
-        Frontend demo — live AI generation will be connected later.
-      </p>
-
-      {!image ? (
-
-        <form
-          onSubmit={onSubmitHandler}
-          className="flex flex-col sm:flex-row gap-3 w-full max-w-2xl mt-8"
-        >
-
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Describe the image you want to create..."
-            aria-label="Image description"
-            className="flex-1 bg-white border border-indigo-200 rounded-full px-6 py-4 outline-none focus:ring-2 focus:ring-indigo-500"
-            required
-            disabled={loading}
-          />
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-indigo-700 text-white px-8 py-4 rounded-full hover:bg-indigo-800 transition cursor-pointer disabled:opacity-50"
-          >
-            {loading ? 'Loading...' : 'Generate'}
-          </button>
-
-        </form>
-
-      ) : (
-
-        <div className="flex flex-wrap justify-center gap-4 mt-8">
-
-          <button
-            onClick={generateAnother}
-            className="border border-indigo-700 text-indigo-700 px-6 py-3 rounded-full hover:bg-indigo-100 transition cursor-pointer"
-          >
-            Generate Another
-          </button>
-
-          <a
-            href={image}
-            download="imagify-demo-preview.png"
-            className="bg-indigo-700 text-white px-6 py-3 rounded-full hover:bg-indigo-800 transition"
-          >
-            Download Image
-          </a>
-
+        <div className="mt-5 rounded-full border border-indigo-200 bg-indigo-100 px-5 py-2 text-sm font-medium text-indigo-700">
+          Available Credits: {credit}
         </div>
 
       )}
 
-      {error && (
-        <p role="alert" className="text-red-600 mt-4">
-          {error}
-        </p>
+      {/* Image Preview */}
+
+      <div
+        aria-busy={loading}
+        className="relative mt-8 flex aspect-square w-full max-w-md items-center justify-center overflow-hidden rounded-2xl border border-indigo-100 bg-white/80 shadow-lg"
+      >
+
+        {image ? (
+
+          <motion.img
+            key={image}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            src={image}
+            alt="AI-generated artwork"
+            className="h-full w-full object-contain"
+          />
+
+        ) : (
+
+          <div className="px-6 text-center">
+
+            <span
+              aria-hidden="true"
+              className="text-6xl text-indigo-300"
+            >
+              ✦
+            </span>
+
+            <p className="mt-4 text-lg font-medium text-slate-600">
+              Your generated image will appear here
+            </p>
+
+            <p className="mt-2 text-sm text-slate-400">
+              Enter a prompt to get started.
+            </p>
+
+          </div>
+
+        )}
+
+        {/* Loading Overlay */}
+
+        {loading && (
+
+          <div
+            role="status"
+            className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/70 px-4 text-center text-white backdrop-blur-sm"
+          >
+
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+
+            <p className="mt-5 text-lg font-semibold">
+              Generating your image...
+            </p>
+
+            <p className="mt-2 text-sm text-slate-200">
+              Please wait while FLUX AI creates your artwork.
+            </p>
+
+          </div>
+
+        )}
+
+      </div>
+
+      {/* Prompt Form */}
+
+      <form
+        onSubmit={handleGenerate}
+        className="mt-8 w-full max-w-2xl"
+      >
+
+        <label
+          htmlFor="imagePrompt"
+          className="mb-2 block text-sm font-medium text-slate-700"
+        >
+          Describe your image
+        </label>
+
+        <textarea
+          id="imagePrompt"
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder="A magical castle floating above clouds, cinematic lighting..."
+          rows={3}
+          maxLength={2048}
+          disabled={loading}
+          required
+          className="w-full resize-y rounded-2xl border border-indigo-200 bg-white px-5 py-4 text-slate-700 shadow-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:opacity-60"
+        />
+
+        <div className="mt-2 flex justify-between text-xs text-slate-500">
+
+          <span>1 credit per successful image</span>
+
+          <span>{prompt.length}/2048</span>
+
+        </div>
+
+        {/* Error Message */}
+
+        {message && (
+
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600"
+          >
+
+            {message}
+
+            {errorStatus === 402 && (
+
+              <Link
+                to="/buy"
+                className="ml-2 font-semibold underline"
+              >
+                View Plans
+              </Link>
+
+            )}
+
+          </div>
+
+        )}
+
+        {/* Generate Button */}
+
+        <motion.button
+          whileHover={loading ? {} : { scale: 1.02 }}
+          whileTap={loading ? {} : { scale: 0.97 }}
+          type="submit"
+          disabled={loading || !prompt.trim()}
+          className="mt-5 w-full rounded-full bg-indigo-600 px-8 py-3 font-semibold text-white shadow-md transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+
+          {loading
+            ? 'Generating...'
+            : image
+              ? 'Generate Another Image'
+              : 'Generate Image'}
+
+        </motion.button>
+
+      </form>
+
+      {/* Download Button */}
+
+      {image && !loading && (
+
+        <motion.a
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          href={image}
+          download={`imagify-${Date.now()}.jpg`}
+          className="mt-5 rounded-full bg-slate-800 px-8 py-3 text-center font-medium text-white shadow-md hover:bg-slate-950"
+        >
+          Download Image
+        </motion.a>
+
       )}
 
     </motion.section>
